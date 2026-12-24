@@ -125,7 +125,7 @@
     (transpose-lines 1)
     (forward-line -1))
 #+end_src
-** Indentations and Tree-Sitter
+** Indentations
 #+begin_src emacs-lisp
 (setq-default c-basic-offset 4)
 (setq-default typescript-ts-mode-indent-offset 4)
