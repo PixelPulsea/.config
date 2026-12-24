@@ -4,19 +4,19 @@ set $mod Mod4
 font pango:CodeNewRoman Nerd Font 10
 
 # autostart
+exec --no-startup-id ~/.config/CustomScript/PowerMode.sh
 exec --no-startup-id dex --autostart --environment i3
-exec --no-startup-id feh --bg-fill ~/Pictures/Abstract.png
+exec --no-startup-id feh --bg-fill ~/Pictures/fog.png
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
 exec --no-startup-id flameshot
 exec --no-startup-id copyq
-exec --no-startup-id xrandr --rate 100.00
 
 # Use pactl to adjust volume in PulseAudio.
 set $refresh_i3status killall -SIGUSR1 i3status
-bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +5% && $refresh_i3status
-bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -5% && $refresh_i3status
-bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
-bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+bindsym XF86AudioRaiseVolume exec --no-startup-id wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+ && $refresh_i3status
+bindsym XF86AudioLowerVolume exec --no-startup-id wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- && $refresh_i3status
+bindsym XF86AudioMute exec --no-startup-id wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && $refresh_i3status
+bindsym XF86AudioMicMute exec --no-startup-id wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle && $refresh_i3status
 
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
@@ -26,7 +26,7 @@ floating_modifier $mod
 tiling_drag modifier titlebar
 
 # start a terminal
-bindsym $mod+q exec i3-sensible-terminal
+bindsym $mod+q exec alacritty
 
 # kill focused window
 bindsym $mod+c kill
@@ -120,7 +120,7 @@ bindsym $mod+Shift+0 move container to workspace number $ws10
 # reload the configuration file
 bindsym $mod+Shift+c reload
 # exit i3 (logs you out of your X session)
-bindsym $mod+Ctrl+Shift+q exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Exit i3' 'i3-msg exit' -B 'Restart' 'sudo reboot' -B 'Poweroff' 'sudo poweroff'"
+bindsym $mod+Ctrl+Shift+q exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Exit i3' 'i3-msg exit' -B 'Restart' 'systemctl reboot' -B 'Poweroff' 'systemctl poweroff'"
 
 # resize window (you can also use the mouse for that)
 mode "resize" {

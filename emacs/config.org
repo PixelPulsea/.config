@@ -1,3 +1,4 @@
+# -*- lexical-binding: t; -*-
 *This is my Emacs Settings*
 /everything is neatly organized/
 
@@ -10,17 +11,22 @@
 
 (menu-bar-mode -1)
 (tool-bar-mode -1)
+(savehist-mode 1)
 (scroll-bar-mode -1)
-(desktop-save-mode -1)
 (electric-pair-mode 1)
-(global-whitespace-mode 1)
 (global-display-line-numbers-mode 1)
 (global-visual-line-mode 1)
 #+end_src
 ** Packages
 #+begin_src emacs-lisp
+(use-package dashboard
+    :ensure t
+    :config
+    (dashboard-setup-startup-hook))
+
 (use-package gruber-darker-theme
-    :ensure t)
+  :ensure t
+  :config (load-theme 'gruber-darker t))
 
 (use-package multiple-cursors
     :ensure t)
@@ -62,6 +68,7 @@
 (setq desktop-base-file-name ".emacs.desktop")
 (setq desktop-load-locked-desktop t)
 (setq inhibit-startup-message t)
+(setq frame-resize-pixelwise t)
 (setq ring-bell-function 'ignore)
 (setq dired-listing-switches "-al --group-directories-first")
 (setq whitespace-line-column 160)
@@ -87,7 +94,7 @@
 (setq org-default-priority 3)
 
 (setq org-todo-keywords
-    '((sequence "TODO(t)" "IN-PROGRESS(i)" "POSTPONED(p!)" "FAILED(f)" "Cancelled(c)" "|" "DONE(d)")))
+    '((sequence "TODO(t)" "IN-PROGRESS(i)" "POSTPONED(p!)" "FAILED(f)" "|" "DONE(d)" "Cancelled(c)" )))
 
 (custom-set-faces
     '(org-block ((t (:inherit default)))))
@@ -107,37 +114,26 @@
     (let ((default-directory "~"))
         (consult-fd)))
 
-(defun move-line-up()
+(defun move-line-up ()
     (interactive)
-    (beginning-of-line)
-    (kill-line)
-    (delete-char 1)
-    (previous-line)
-    (open-line 1)
-    (yank))
+    (transpose-lines 1)
+    (forward-line -2))
 
-(defun move-line-down()
+(defun move-line-down ()
     (interactive)
-    (beginning-of-line)
-    (kill-line)
-    (delete-char 1)
-    (next-line)
-    (open-line 1)
-    (yank))
+    (forward-line 1)
+    (transpose-lines 1)
+    (forward-line -1))
 #+end_src
 ** Indentations and Tree-Sitter
 #+begin_src emacs-lisp
-(setq-default indent-tabs-mode t tab-width 4)
 (setq-default c-basic-offset 4)
-(setq-default tab-always-indent 'complete)
-
 (setq-default typescript-ts-mode-indent-offset 4)
 (setq-default c-ts-mode-indent-offset 4)
-(setq-default c-basic-offset 4)
 (setq-default lisp-indent-offset 4)
 
-(add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode))
-(add-to-list 'major-mode-remap-alist '(js-mode . js-ts-mode))
+(setq-default indent-tabs-mode nil tab-width 4)
+(setq-default tab-always-indent 'complete)
 #+end_src
 * Keybindings
 #+begin_src emacs-lisp
@@ -165,11 +161,17 @@
 * Appearance and Usability
 #+begin_src emacs-lisp
 (set-frame-font "CodeNewRoman Nerd Font 15" nil t)
-(load-theme 'gruber-darker t)
 #+end_src
 * Testing lisp
 #+begin_src emacs-lisp
 (defun hello_world! () ;;this is just an example :P
     (interactive)
     (message "Hello world!"))
+
+(defun compilation-with-input()
+    (interactive
+        (list (read-shell-command "Compile (comint): "
+                  compile-command
+                  'compile-history)))
+    (compile-command t)) 
 #+end_src
