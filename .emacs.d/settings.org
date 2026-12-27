@@ -1,0 +1,94 @@
+* Functions
+#+begin_src emacs-lisp
+(defun my/run (cmd)
+  "Launch CMD without output buffer."
+  (interactive (list (read-shell-command "$ ")))
+    (start-process-shell-command cmd nil cmd))
+
+(defun my/workspace-step (n)
+  "Move N workspaces over, wrapping at the ends."
+  (exwm-workspace-switch
+   (mod (+ exwm-workspace-current-index n)
+        (exwm-workspace--count))))
+#+end_src
+* Settings
+#+begin_src emacs-lisp
+(setq exwm-workspace-number 4
+    confirm-kill-emacs #'yes-or-no-p)
+
+(setq exwm-input-simulation-keys
+    '(([?\C-n] . [down])
+         ([?\C-p] . [up])
+         ([?\M-w] . [?\C-c])
+         ([?\C-y] . [?\C-v])))
+#+end_src
+* Bar settings 
+#+begin_src emacs-lisp
+(defvar my/status-string "")
+
+(defun my/sh (cmd)
+  (string-trim (shell-command-to-string cmd)))
+
+(defun my/status-update ()
+  (let ((vol (my/sh "LC_ALL=C timeout 1 pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]*%' | head -1"))
+        (muted (string-match-p "yes" (my/sh "LC_ALL=C timeout 1 pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null")))
+        (temp (my/sh "f=$(grep -lE 'coretemp|k10temp|zenpower' /sys/class/hwmon/hwmon*/name | head -1); cat \"${f%name}temp1_input\" 2>/dev/null"))
+        (bat (my/sh "cat /sys/class/power_supply/BAT*/capacity 2>/dev/null | head -1"))
+        (charging (string= "Charging" (my/sh "cat /sys/class/power_supply/BAT*/status 2>/dev/null | head -1"))))
+    (setq my/status-string
+          (format " VOL %s | CPU %d°C | BAT %s%%%s | %s "
+                  (if muted "mute" vol)
+                  (/ (string-to-number temp) 1000)
+                  bat (if charging "+" "")
+                  (format-time-string "%a %d %b %H:%M"))))
+  (force-mode-line-update t))
+
+(setq global-mode-string '("" my/status-string))
+(cancel-function-timers 'my/status-update)
+(run-with-timer 0 1 #'my/status-update)
+
+(display-time-mode -1)
+(display-battery-mode -1)
+(exwm-systemtray-mode 1)
+(setq-default mode-line-format
+              '("" (:eval (format " [%d] |" (1+ exwm-workspace-current-index)))
+                my/status-string))
+(add-hook 'exwm-workspace-switch-hook
+          (lambda () (force-mode-line-update t)))
+#+end_src
+* Bindings
+#+begin_src emacs-lisp
+(setq exwm-input-global-keys
+    `(([?\s-`] . exwm-reset)
+         ([?\s-r] . my/run)
+         ([?\s-q] . (lambda () (interactive) (my/run "alacritty")))
+         ([?\s-b] . (lambda () (interactive) (my/run "firefox")))
+         ([?\s-S] . (lambda () (interactive) (my/run "flameshot gui")))
+         ([?\s-f] . exwm-layout-toggle-fullscreen)
+         ;; focus, vim style
+         ([?\s-h] . (lambda () (interactive) (my/workspace-step -1)))
+         ([?\s-l] . (lambda () (interactive) (my/workspace-step 1)))
+         ([?\s-j] . other-window)
+         ([?\s-k] . (lambda () (interactive) (other-window -1)))
+         ([?\s-c] . kill-current-buffer)
+         ;; volume
+         ([XF86AudioRaiseVolume] . (lambda () (interactive)
+                                       (my/run "pactl set-sink-volume @DEFAULT_SINK@ +5%")))
+         ([XF86AudioLowerVolume] . (lambda () (interactive)
+                                       (my/run "pactl set-sink-volume @DEFAULT_SINK@ -5%")))
+         ([XF86AudioMute] . (lambda () (interactive)
+                                (my/run "pactl set-sink-mute @DEFAULT_SINK@ toggle")))
+         ;; s-1 .. s-9 workspaces, like i3
+         ,@(mapcar (lambda (i)
+                       `(,(kbd (format "s-%d" i)) .
+                            (lambda () (interactive)
+                                (exwm-workspace-switch-create ,(1- i)))))
+               (number-sequence 1 9))
+
+         ,@(cl-mapcar (lambda (key i)
+                          `(,(kbd (concat "s-" key)) .
+                               (lambda () (interactive)
+                                   (exwm-workspace-move-window ,i))))
+               '("!" "@" "#" "$")
+               '(0 1 2 3))))
+#+end_src

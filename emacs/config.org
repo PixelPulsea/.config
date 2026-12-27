@@ -62,6 +62,7 @@
 (setq auto-save-default nil)
 (setq create-lockfiles nil)
 (setq display-line-numbers-type 'relative)
+(setq save-interprogram-paste-before-kill t)
 
 (setq desktop-path '("~/.emacs.d/"))
 (setq desktop-dirname "~/.emacs.d/")
@@ -71,6 +72,7 @@
 (setq frame-resize-pixelwise t)
 (setq ring-bell-function 'ignore)
 (setq dired-listing-switches "-al --group-directories-first")
+(setq epg-pinentry-mode 'loopback)
 (setq whitespace-line-column 160)
 (setq whitespace-style '(face spaces space-mark))
 (setq insert-pair-alist '((40 41) (91 93) (123 125) (34 34) (39 39) (96 39)))
@@ -79,6 +81,18 @@
 (setq consult-fd-args
       (let ((cmd (if (executable-find "fdfind" 'remote) "fdfind" "fd")))
         (concat cmd " --color=never --full-path --absolute-path --hidden --no-ignore")))
+
+(setq user-mail-address "achka.bt@gmail.com"
+      gnus-select-method '(nnimap "gmail"
+                           (nnimap-address "imap.gmail.com")
+                           (nnimap-server-port 993)
+                           (nnimap-stream ssl))
+      gnus-message-archive-group nil
+      gnus-parameters '(("INBOX" (display . 200)))
+      message-send-mail-function 'smtpmail-send-it
+      smtpmail-smtp-server "smtp.gmail.com"
+      smtpmail-smtp-service 587
+      smtpmail-stream-type 'starttls)
 #+end_src
 ** *Org*
 #+begin_src emacs-lisp
